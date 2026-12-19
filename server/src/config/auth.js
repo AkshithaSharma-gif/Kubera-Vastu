@@ -75,11 +75,16 @@ export function getClearCookieOptions(httpOnly) {
 
 export function getAllowedOrigins() {
   const raw = process.env.CLIENT_ORIGIN?.trim();
-  if (!raw) {
-    return ['http://127.0.0.1:5173', 'http://localhost:5173'];
+  const base = raw
+    ? raw
+        .split(',')
+        .map((o) => o.trim())
+        .filter(Boolean)
+    : ['http://127.0.0.1:5173', 'http://localhost:5173'];
+
+  const renderUrl = process.env.RENDER_EXTERNAL_URL?.trim();
+  if (renderUrl && !base.includes(renderUrl)) {
+    base.push(renderUrl);
   }
-  return raw
-    .split(',')
-    .map((o) => o.trim())
-    .filter(Boolean);
+  return base;
 }

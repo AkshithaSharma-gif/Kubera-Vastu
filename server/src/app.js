@@ -20,11 +20,23 @@ const clientDistPath = path.resolve(__dirname, '../../client/dist');
 const app = express();
 const allowedOrigins = getAllowedOrigins();
 
-app.use(
-  cors({
+if (process.env.NODE_ENV === 'production') {
+  // Trust Render's reverse proxy for accurate req.protocol, req.ip, and express-rate-limit
+  app.set('trust proxy', 1);
+}
+
+app.use((req, res, next) => {
+  const host = req.get('host');
+  const sameOrigin = host ? `${req.protocol}://${host}` : null;
+
+  return cors({
     origin(origin, callback) {
-      // Allow same-origin/non-browser tools (no Origin header) and configured frontend origins
-      if (!origin || allowedOrigins.includes(origin)) {
+      // Allow non-browser/same-origin requests, configured origins, and same-origin production requests
+      if (
+        !origin ||
+        allowedOrigins.includes(origin) ||
+        (process.env.NODE_ENV === 'production' && sameOrigin && origin === sameOrigin)
+      ) {
         return callback(null, true);
       }
       return callback(new Error('CORS origin not allowed'));
@@ -32,8 +44,8 @@ app.use(
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'],
-  })
-);
+  })(req, res, next);
+});
 
 app.use(cookieParser());
 app.use(express.json());
@@ -59,6 +71,11 @@ app.use('/api', calculatorRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/admin', adminRoutes);
+
+// Ensure unknown API routes always return JSON 404 rather than HTML or index.html
+app.use('/api', (req, res) => {
+  res.status(404).json({ detail: 'API endpoint not found.' });
+});
 
 // Serve React frontend in production
 if (process.env.NODE_ENV === 'production') {
