@@ -10,6 +10,12 @@ import adminRoutes from './routes/adminRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import calculatorRoutes from './routes/calculatorRoutes.js';
 import reportRoutes from './routes/reportRoutes.js';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const clientDistPath = path.resolve(__dirname, '../../client/dist');
 
 const app = express();
 const allowedOrigins = getAllowedOrigins();
@@ -54,13 +60,27 @@ app.use('/api/auth', authRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/admin', adminRoutes);
 
-// Root endpoint info
-app.get('/', (req, res) => {
-  res.status(200).json({
-    app: 'Kubera V1 Vastu Calculator',
-    docs: '/docs',
-    api: '/api/calculate',
-  });
-});
+// Serve React frontend in production
+if (process.env.NODE_ENV === 'production') {
+  app.use(express.static(clientDistPath));
 
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api/')) {
+      return next();
+    }
+
+    res.sendFile(path.join(clientDistPath, 'index.html'), (err) => {
+      if (err) next(err);
+    });
+  });
+} else {
+  // Root endpoint info for local development
+  app.get('/', (req, res) => {
+    res.status(200).json({
+      app: 'Kubera V1 Vastu Calculator',
+      docs: '/docs',
+      api: '/api/calculate',
+    });
+  });
+}
 export default app;

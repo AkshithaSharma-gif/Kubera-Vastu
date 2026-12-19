@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/dev.js",
-    "start": "node scripts/dev.js",
+    "start": "npm --prefix server start",
     "build": "npm --prefix client run build",
     "test": "node --test tests/unit/rounding.test.js tests/unit/kubera.test.js tests/unit/tarabalam.test.js tests/integration/api.test.js tests/integration/reports.test.js tests/integration/auth_and_isolation.test.js",
     "test:e2e": "node tests/e2e/browser.test.js",
