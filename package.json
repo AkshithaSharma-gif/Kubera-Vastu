@@ -1,0 +1,16 @@
+{
+  "name": "kubera-mern",
+  "version": "1.0.0",
+  "description": "Kubera V1 Vastu Calculator - JavaScript React + Express + Node.js Application (Phase 1 Stateless)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "start": "node scripts/dev.js",
+    "build": "npm --prefix client run build",
+    "test": "node --test tests/unit/rounding.test.js tests/unit/kubera.test.js tests/unit/tarabalam.test.js tests/integration/api.test.js tests/integration/reports.test.js tests/integration/auth_and_isolation.test.js",
+    "test:e2e": "node tests/e2e/browser.test.js",
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "bootstrap:admin": "node server/scripts/bootstrapAdminAndMigrate.js"
+  }
+}

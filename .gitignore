@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+tests/node_modules/
+
+# Build outputs
+dist/
+client/dist/
+build/
+
+# Environment variables (keep secrets out of version control)
+.env
+.env.*
+!.env.example
+server/.env
+server/.env.*
+client/.env
+client/.env.*
+
+# Logs & caches
+*.log
+npm-debug.log*
+.vite/
+.DS_Store
+Thumbs.db
