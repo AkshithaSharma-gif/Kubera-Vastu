@@ -10,7 +10,7 @@
     "build": "npm --prefix client run build",
     "test": "node --test tests/unit/rounding.test.js tests/unit/kubera.test.js tests/unit/tarabalam.test.js tests/integration/api.test.js tests/integration/reports.test.js tests/integration/auth_and_isolation.test.js",
     "test:e2e": "node tests/e2e/browser.test.js",
-    "install:all": "npm --prefix server install && npm --prefix client install",
+    "install:all": "npm --prefix server install && npm --prefix client install --include=dev",
     "bootstrap:admin": "node server/scripts/bootstrapAdminAndMigrate.js"
   }
 }
